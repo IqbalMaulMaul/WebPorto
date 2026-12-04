@@ -4,9 +4,27 @@ const tech = (name: string, category: Technology['category'] = 'Frontend'): Tech
   id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, category, sort_order: 0,
 });
 
-// Verified against GitHub and public demos; Celopix added on 28 November 2026.
+// Verified against GitHub and public demos; latest additions checked on 5 December 2026.
 // Private repository contents and GitHub credentials are never sent to the browser.
 export const GITHUB_PROJECTS: Project[] = [
+  {
+    id: 'web-jagadhita', slug: 'jagadhita-digital', title: 'Jagadhita Digital Nusantara',
+    summary: 'Website studio digital dengan katalog layanan, pilihan paket, dan kalkulator estimasi biaya proyek.',
+    description: 'Website PT Jagadhita Digital Nusantara yang memperkenalkan layanan pembuatan website, aplikasi, dan otomasi. Pengunjung dapat menjelajahi katalog paket digital, menyesuaikan kebutuhan melalui kalkulator biaya, melihat karya, serta menghubungi tim untuk konsultasi proyek.',
+    role: 'Web development', period: '2026', featured: true, status: 'published', sort_order: -2,
+    demo_url: 'https://www.jagadhitadigital.com/',
+    cover_image: '/images/projects/jagadhita-digital.png',
+    screenshots: ['/images/projects/jagadhita-digital.png'],
+  },
+  {
+    id: 'web-sidangin', slug: 'sidangin', title: 'Sidangin — Simulasi Sidang AI',
+    summary: 'Platform latihan sidang skripsi dengan penguji AI, percakapan suara, serta skor dan saran perbaikan.',
+    description: 'Sidangin membantu mahasiswa berlatih sidang skripsi melalui browser. Pengguna mengunggah skripsi dalam format PDF, memilih penguji AI, dan menjawab pertanyaan lewat suara. Setelah sesi, pengguna memperoleh evaluasi, skor, dan saran untuk persiapan sidang berikutnya. Simulasi memerlukan login.',
+    role: 'Web development', period: '2026', featured: true, status: 'published', sort_order: -1,
+    demo_url: 'https://www.sidangin.id/',
+    cover_image: '/images/projects/sidangin.png',
+    screenshots: ['/images/projects/sidangin.png'],
+  },
   {
     id: 'github-celopix', slug: 'celopix', title: 'Celopix — Online Photobooth',
     summary: 'Photobooth online untuk mengambil foto, memilih frame, menambahkan filter dan stiker, lalu menyimpan hasilnya.',
@@ -87,14 +105,15 @@ export const GITHUB_PROJECTS: Project[] = [
 ];
 
 const legacySlugs = new Set(['nexus-3d-dashboard', 'cyber-portfolio-3d', 'synapse-ai-web-app', 'lumina-e-commerce-3d']);
+const addedSlugs = new Set(['celopix', 'jagadhita-digital', 'sidangin']);
 
 /** Refresh old starter records without deleting custom projects or overriding CMS edits. */
 export function refreshProjectCatalog(records: Project[]): Project[] {
   const hasLegacy = records.some(project => legacySlugs.has(project.slug));
   if (!hasLegacy && !records.some(project => GITHUB_PROJECTS.some(item => item.id === project.id || item.slug === project.slug))) return records;
   const saved = records.filter(project => !legacySlugs.has(project.slug));
-  // Add the newly published project to existing catalogs without restoring deleted older entries.
-  const additions = GITHUB_PROJECTS.filter(project => (hasLegacy || project.slug === 'celopix') && !saved.some(item => item.id === project.id || item.slug === project.slug));
+  // Add newly published projects without restoring deleted older entries.
+  const additions = GITHUB_PROJECTS.filter(project => (hasLegacy || addedSlugs.has(project.slug)) && !saved.some(item => item.id === project.id || item.slug === project.slug));
   if (!hasLegacy && !additions.length) return records;
   return [...saved, ...additions]
     .sort((a, b) => a.sort_order - b.sort_order);
