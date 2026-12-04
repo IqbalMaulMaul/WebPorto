@@ -84,7 +84,7 @@ export const HeroSection = () => {
           <video className="dive-transition" muted playsInline preload="auto" disablePictureInPicture />
           <img className="dive-caseplate" src={laptopAssets.casePlate} alt="" width="1280" height="720" onError={() => setAssetError(true)} />
           <div className="dive-screen">
-            {project && !coverError && <div className={`dive-preview ${project.screenshots && project.screenshots.length > 1 ? 'dive-preview--gallery' : ''}`}>
+            {project && !coverError && <div className={`dive-preview ${project.screenshots && project.screenshots.length > 1 ? 'dive-preview--gallery' : ''} ${project.slug === 'pertamina-supply-chain' ? 'dive-preview--hpsim' : ''}`}>
               {(project.screenshots && project.screenshots.length > 1 ? project.screenshots.slice(0, 3) : [project.cover_image]).map(source => <img key={source} src={source} alt="" onError={() => setFailedCover(project.id)} />)}
             </div>}
             {project && coverError && <div className="dive-cover-fallback">{project.title}</div>}

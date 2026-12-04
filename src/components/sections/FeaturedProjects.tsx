@@ -26,7 +26,9 @@ export const FeaturedProjects = () => {
         {loading ? <div className="projects-loading" role="status">Loading projects…</div> : projects.length ? <div className="project-grid">
           {projects.map((project, index) => <article key={project.id} className="card work-card">
             <div className="work-surface">
-            <button className="work-image m-zoom" onClick={() => setActiveProject(project)} aria-label={`View ${project.title}`}><img src={project.cover_image} srcSet={imageSrcSet(project.cover_image)} sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 1023px) calc((100vw - 104px) / 2), 680px" alt={project.title} loading="lazy" decoding="async" width="900" height="600" /></button>
+            <button className={`work-image ${project.screenshots && project.screenshots.length > 1 ? 'work-image--gallery' : 'm-zoom'}`} onClick={() => setActiveProject(project)} aria-label={`View ${project.title}`}>
+              {(project.screenshots && project.screenshots.length > 1 ? project.screenshots.slice(0, 3) : [project.cover_image]).map((source, imageIndex) => <img key={source} src={source} srcSet={imageSrcSet(source)} sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 1023px) calc((100vw - 104px) / 2), 680px" alt={`${project.title}${imageIndex ? ` — ${imageIndex + 1}` : ''}`} loading="lazy" decoding="async" width="900" height="600" />)}
+            </button>
             <div className="work-meta"><span>0{index + 1} / {project.role}</span><span>{project.period}</span></div>
             <h3><button onClick={() => setActiveProject(project)}>{project.title}</button></h3>
             <p>{project.summary}</p>

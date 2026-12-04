@@ -58,7 +58,8 @@
 .project-grid { gap: 52px 32px; }
 .project-grid::before { inset: 160px -14px 160px; border-radius: 44px; background: #b8c8ac; }
 .work-surface { padding: 14px 14px 86px; background: #f5f2e7; }
-.work-image { height: clamp(300px,29vw,415px); border-radius: 22px; }
+.work-image { border-radius: 22px; }
+.work-image--gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 8px; }
 .work-card h3 { font-size: clamp(29px,2.6vw,38px); max-width: 26ch; margin-top: 18px; }
 .work-surface > p { max-width: 62ch; }
 .work-open { background: var(--forest); color: var(--paper); border: 0; }
@@ -113,7 +114,6 @@
   .about-portrait { width: 80%; height: 560px; margin-right: 18px; }
   .portrait-bloom { left: 8%; bottom: 100px; width: 200px; }
   .skills-section > .wrap,.contact-section > .wrap { padding: 40px 36px; }
-  .work-image { height: 280px; }
   .work-card h3 { font-size: 29px; }
   .experience-section > .wrap { grid-template-columns: 1fr; gap: 10px; }
   .experience-section .section-heading { position: static; }
@@ -157,7 +157,7 @@
   .projects-section .section-heading { margin-bottom: 32px; }
   .project-grid { gap: 32px; }
   .project-grid::before { inset: 100px -6px; border-radius: 26px; }
-  .work-image { height: 270px; border-radius: 18px; }
+  .work-image { border-radius: 18px; }
   .work-card h3 { font-size: 29px; }
   .work-meta { font-size: 9px; }
   .experience-section > .wrap { padding: 8px 12px; }
