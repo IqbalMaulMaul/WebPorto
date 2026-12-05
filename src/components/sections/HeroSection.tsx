@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, House, Layers3, MessageCircle, Pause, Play } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, House, Layers3, Mail, MessageCircle, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getProjects } from '../../lib/supabase';
 import { INITIAL_PROJECTS } from '../../lib/mockData';
@@ -20,13 +20,18 @@ const Badge = () => (
     <div className="dive-badge-body">
       <img src={laptopAssets.badge} alt="" width="582" height="1030" draggable={false} />
       <div className="dive-badge-card">
-        <h4>DEVELOPER<br />CARD</h4><span className="dive-badge-year">2026</span>
-        <p className="dive-badge-role">FRONTEND DEVELOPER</p>
-        <img className="dive-badge-photo" src="/images/profile-mobile.webp" alt="" width="92" height="112" />
-        <div className="dive-badge-row"><span>NAME</span><b>Iqbal Maulana Dhiti</b></div>
-        <div className="dive-badge-row"><span>BASED IN</span><b>Indonesia</b></div>
-        <div className="dive-badge-row"><span>IG</span><b>@ibalmaumau</b></div>
-        <div className="dive-badge-row dive-badge-email"><span>EMAIL</span><b>iqbalmaulanadhiti05@gmail.com</b></div>
+        <span className="dive-badge-grommet" />
+        <div className="dive-badge-print">
+          <h4>IMD.</h4><span className="dive-badge-accent" />
+          <div className="dive-badge-identity">
+            <div className="dive-badge-photo"><img src="/images/profile-mobile.webp" alt="" width="600" height="800" draggable={false} /></div>
+            <div><p className="dive-badge-name">Iqbal Maulana<br />Dhiti</p><p className="dive-badge-role">FRONTEND DEVELOPER</p></div>
+          </div>
+          <div className="dive-badge-footer">
+            <p className="dive-badge-email"><Mail aria-hidden="true" /><span>iqbalmaulanadhiti05@gmail.com</span></p>
+            <div className="dive-badge-meta"><span>2026</span><span>@ibalmaumau</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

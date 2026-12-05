@@ -1,11 +1,8 @@
-const CF = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
-const image = (name: string, width = 2048) => `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(CF + name)}&w=${width}&q=85`;
-
 // Owner-supplied portrait/video; the showcase plate is the video's final frame.
 export const laptopAssets = {
   plate: '/images/hero/iqbal-studio.png',
   casePlate: '/images/hero/iqbal-laptop-end.webp',
-  badge: image('hf_20261111_001143_65c037e6-0768-4b12-9f17-17be132ce16b.png', 1200),
+  badge: '/images/hero/badge-hardware.webp',
   transition: '/videos/iqbal-laptop-dive.mp4',
 };
 
@@ -43,7 +40,7 @@ export function laptopPose(width: number, height: number, mode: 'hero' | 'case',
   return {
     x, y, scale, mobile, unit,
     wordLeft: left + 2 * pad, wordWidth: (right - left) * 0.36,
-    badgeLeft: right - 230,
+    badgeLeft: right - 270,
     badgeTop: 45,
     scriptLeft: left + 2 * pad,
   };
