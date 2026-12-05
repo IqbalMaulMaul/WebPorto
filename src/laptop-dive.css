@@ -32,7 +32,8 @@ body.dive-active>.nav,body.dive-active .nav,body.dive-active .site-footer{visibi
 .dive-badge-card .dive-badge-photo{width:92px;height:112px;object-fit:cover;object-position:50% 65%;margin:12px auto;border-radius:6px;background:#dfe4e1}
 .dive-badge-row{display:flex;justify-content:space-between;align-items:end;gap:8px;font-size:9px;font-weight:700;padding:6px 0 3px;border-bottom:1.5px dotted #333}
 .dive-badge-row b{font-weight:600;text-align:right}.dive-badge-email{font-size:8px;gap:3px}
-.dive-badge-hit{position:absolute;left:160px;top:470px;width:262px;height:440px;pointer-events:auto;cursor:grab}
+.dive-badge-hit{position:absolute;left:120px;top:450px;width:342px;height:520px;pointer-events:auto}
+.laptop-dive[data-mode=case] .dive-badge-hit,.laptop-dive[data-busy=true] .dive-badge-hit{pointer-events:none}
 .dive-screen{position:absolute;z-index:8;left:322px;top:122px;width:810px;height:495px;border-radius:3px;background:#000;overflow:hidden;opacity:0}
 .dive-preview{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#eef0eb;overflow:hidden}
 .dive-preview img{display:block;width:100%;height:100%;min-width:0;object-fit:contain}

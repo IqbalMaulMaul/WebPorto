@@ -26,7 +26,6 @@ const Badge = () => (
       <div className="dive-badge-row"><span>IG</span><b>@ibalmaumau</b></div>
       <div className="dive-badge-row dive-badge-email"><span>EMAIL</span><b>iqbalmaulanadhiti05@gmail.com</b></div>
     </div>
-    <div className="dive-badge-hit" />
   </div>
 );
 
@@ -79,7 +78,7 @@ export const HeroSection = () => {
         <div className="dive-frame">
           <img className="dive-plate" src={laptopAssets.plate} alt="" width="1672" height="941" fetchPriority="high" onError={() => setAssetError(true)} />
           <Wordmark />
-          <div className="dive-badge-anchor"><Badge /></div>
+          <div className="dive-badge-anchor"><Badge /><div className="dive-badge-hit" /></div>
           <span className="dive-script dive-hero-content">frontend developer</span>
           <video className="dive-transition" muted playsInline preload="auto" disablePictureInPicture />
           <img className="dive-caseplate" src={laptopAssets.casePlate} alt="" width="1280" height="720" onError={() => setAssetError(true)} />

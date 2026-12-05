@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import gsap from 'gsap';
 import { laptopAssets, laptopPose } from '../components/hero/laptopScene';
@@ -25,6 +25,8 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     let epoch = 0, wheelAt = -Infinity, videoFrame = 0, entranceStarted = false, playingDive = false;
     let stopPlayback = () => {};
     let sway: gsap.core.Tween | undefined;
+    let badgeReady = false, badgeHovered = false;
+    let followBadge: ReturnType<typeof gsap.quickTo> | undefined;
     const q = (selector: string) => root.querySelectorAll<HTMLElement>(selector);
     const motionOff = () => media.matches || paused;
     const publish = () => { if (!disposed) setView({ mode, index, busy, paused }); };
@@ -57,13 +59,13 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     };
     const startSway = () => {
       sway?.kill();
-      if (!motionOff() && activeRef.current && mode === 'hero') {
-        set('.dive-badge', { rotation: -1.1 });
+      if (!motionOff() && activeRef.current && mode === 'hero' && badgeReady && !badgeHovered) {
         sway = tween(q('.dive-badge'), { rotation: 1.1, duration: 3.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
       }
     };
     const stop = () => {
       ++epoch; stopPlayback(); sway?.kill();
+      badgeHovered = false; followBadge = undefined; badgeReady = false;
       context.getTweens().forEach((animation: gsap.core.Tween) => animation.kill());
       video.pause(); cancelAnimationFrame(videoFrame);
     };
@@ -77,15 +79,17 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
       set('.dive-caseplate,.dive-screen,.dive-ticket,.dive-description > *,.dive-case-navigation', { opacity: mode === 'case' ? 1 : 0, y: 0, rotation: 0, scale: 1, filter: 'blur(0px)' });
       set('.dive-preview', { opacity: 1, scale: 1 });
       root.dataset.ready = 'true';
+      badgeReady = mode === 'hero';
       place(); publish(); startSway();
     };
     const heroIn = () => {
+      badgeReady = false;
       set('.dive-wordmark', { opacity: 0, y: 50, clipPath: 'inset(100% 0 0 0)' });
       set('.dive-script', { opacity: 0, clipPath: 'inset(0 100% 0 0)' });
       set('.dive-badge', { opacity: 0, yPercent: -110, rotation: 6 });
       tween(q('.dive-wordmark'), { opacity: 1, y: 0, clipPath: 'inset(0)', duration: 1.1 });
       tween(q('.dive-script'), { opacity: 1, clipPath: 'inset(0)', duration: 0.9, delay: motionOff() ? 0 : 0.65 });
-      tween(q('.dive-badge'), { opacity: 1, yPercent: 0, rotation: 0, duration: 1.35, ease: 'back.out(1.25)', delay: motionOff() ? 0 : 0.25, onComplete: startSway });
+      tween(q('.dive-badge'), { opacity: 1, yPercent: 0, rotation: 0, duration: 1.35, ease: 'back.out(1.25)', delay: motionOff() ? 0 : 0.25, onComplete: () => { badgeReady = true; startSway(); } });
       tween(q('.dive-intro,.dive-hint'), { opacity: 1, duration: 0.6, delay: motionOff() ? 0 : 0.75 });
     };
     const caseIn = async (token: number) => {
@@ -129,6 +133,7 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     const enter = async () => {
       if (busy || !count) return;
       busy = true; const token = ++epoch; sway?.kill(); publish();
+      badgeReady = false; badgeHovered = false; followBadge = undefined;
       set('.dive-project-panel', { opacity: 0 });
       // A click during the entrance must not let its delayed tweens restore the hero.
       gsap.killTweensOf(q('.dive-hero-content'));
@@ -250,14 +255,34 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
       }
     };
     const returnTouchEnd = () => { returnTouch = null; };
-    const swing = () => { if (!busy && mode === 'hero' && !motionOff()) { sway?.kill(); tween(q('.dive-badge'), { keyframes: [{ rotation: -6 }, { rotation: 4 }, { rotation: -2 }, { rotation: 0 }], duration: 1.4, onComplete: startSway }); } };
+    const followPointer = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || busy || !badgeReady || mode !== 'hero' || !activeRef.current || motionOff()) return;
+      const hit = event.currentTarget as HTMLElement;
+      // Measure the stationary sibling, never the rotating card itself.
+      const bounds = hit.getBoundingClientRect();
+      if (!bounds.width) return;
+      if (!badgeHovered) {
+        badgeHovered = true; sway?.kill();
+        context.add(() => { followBadge = gsap.quickTo(q('.dive-frame .dive-badge'), 'rotation', { duration: 0.45, ease: 'power3.out' }); });
+      }
+      followBadge?.(-3 * gsap.utils.clamp(-1, 1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+    };
+    const releaseBadge = () => {
+      if (!badgeHovered) return;
+      badgeHovered = false; followBadge?.tween.kill(); followBadge = undefined;
+      sway = tween(q('.dive-badge'), { rotation: 0, duration: 0.65, onComplete: startSway });
+    };
     const visibility = () => { if (document.hidden) { settle(); sway?.pause(); } else startSway(); };
     root.addEventListener('wheel', wheel, { passive: false });
     root.addEventListener('pointerdown', down); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', cancelTouch);
     root.addEventListener('touchstart', returnTouchStart, { passive: true });
     root.addEventListener('touchmove', returnTouchMove, { passive: false });
     root.addEventListener('touchend', returnTouchEnd); root.addEventListener('touchcancel', returnTouchEnd);
-    const badgeHits = q('.dive-badge-hit'); badgeHits.forEach(hit => hit.addEventListener('pointerenter', swing));
+    const badgeHits = q('.dive-badge-hit');
+    badgeHits.forEach(hit => {
+      hit.addEventListener('pointerenter', followPointer); hit.addEventListener('pointermove', followPointer);
+      hit.addEventListener('pointerleave', releaseBadge); hit.addEventListener('pointercancel', releaseBadge);
+    });
     window.addEventListener('keydown', key); media.addEventListener('change', settle); document.addEventListener('visibilitychange', visibility);
     const resize = new ResizeObserver(() => place()); resize.observe(root); resize.observe(root.querySelector('.dive-ticket')!); resize.observe(root.querySelector('.dive-description')!);
     place(); set('.dive-caseplate,.dive-screen,.dive-ticket,.dive-description > *,.dive-case-navigation', { opacity: 0 });
@@ -281,7 +306,10 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
       root.removeEventListener('wheel', wheel); root.removeEventListener('pointerdown', down); root.removeEventListener('pointerup', up); root.removeEventListener('pointercancel', cancelTouch);
       root.removeEventListener('touchstart', returnTouchStart); root.removeEventListener('touchmove', returnTouchMove);
       root.removeEventListener('touchend', returnTouchEnd); root.removeEventListener('touchcancel', returnTouchEnd);
-      badgeHits.forEach(hit => hit.removeEventListener('pointerenter', swing));
+      badgeHits.forEach(hit => {
+        hit.removeEventListener('pointerenter', followPointer); hit.removeEventListener('pointermove', followPointer);
+        hit.removeEventListener('pointerleave', releaseBadge); hit.removeEventListener('pointercancel', releaseBadge);
+      });
       window.removeEventListener('keydown', key); media.removeEventListener('change', settle); document.removeEventListener('visibilitychange', visibility);
     };
   }, [rootRef, count]);
