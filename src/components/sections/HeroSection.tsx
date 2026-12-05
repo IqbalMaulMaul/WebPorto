@@ -19,6 +19,7 @@ const Badge = () => (
     <div className="dive-badge-strap"><img src={laptopAssets.badge} alt="" width="582" height="1030" draggable={false} /></div>
     <div className="dive-badge-body">
       <img src={laptopAssets.badge} alt="" width="582" height="1030" draggable={false} />
+      <img className="dive-badge-strap-tail" src={laptopAssets.badge} alt="" width="582" height="1030" draggable={false} />
       <div className="dive-badge-card">
         <span className="dive-badge-grommet" />
         <div className="dive-badge-print">

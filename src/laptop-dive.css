@@ -27,8 +27,9 @@ body.dive-active>.nav,body.dive-active .nav,body.dive-active .site-footer{visibi
 .dive-badge-strap{position:absolute;inset:0 0 auto;height:300px;overflow:hidden;transform-origin:50% 0}
 .dive-badge-body{position:absolute;left:0;top:300px;width:582px;height:730px;overflow:hidden}
 .dive-badge-strap>img,.dive-badge-body>img{position:absolute;left:0;top:0;width:582px;height:1030px;max-width:none;user-select:none}
-.dive-badge-strap>img{filter:sepia(.18) saturate(.65)}
+.dive-badge-strap>img,.dive-badge-body>.dive-badge-strap-tail{filter:brightness(.82) sepia(1) saturate(.55)}
 .dive-badge-body>img{top:-300px;clip-path:inset(0 0 560px)}
+.dive-badge-body>.dive-badge-strap-tail{clip-path:inset(300px 253px 692px 248px)}
 .dive-badge-card{position:absolute;left:111px;top:170px;width:360px;height:470px;padding:44px 28px 32px;border:4px solid #dce9dfb3;border-radius:30px;color:#f4efdc;font-family:'Inter Tight',sans-serif;background:linear-gradient(125deg,#d9eadc26,transparent 35%,#d9eadc0a 70%,#f5f6e61a),#143d2ee8;backdrop-filter:blur(14px);box-shadow:inset 2px 2px 2px #fff9,inset -2px -2px 2px #c8dccb99,inset 0 0 0 5px #ffffff0c,0 12px 20px #00180e36;isolation:isolate}
 .dive-badge-card::before,.dive-badge-card::after{content:'';position:absolute;z-index:-1;width:100px;height:80px;background:#eee6ce;pointer-events:none}
 .dive-badge-card::before{right:7px;top:7px;border-radius:0 20px 0 100%;box-shadow:-18px 9px 0 #a8bb6c55}

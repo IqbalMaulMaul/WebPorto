@@ -76,7 +76,8 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     const settle = () => {
       stop(); busy = false; playingDive = false;
       set('.dive-nav-tag', { opacity: 1, y: 0, rotation: 0 });
-      set('.dive-hero-content', { opacity: mode === 'hero' ? 1 : 0, y: 0, yPercent: 0, rotation: 0, clipPath: 'inset(0)' });
+      // Only text reveal tweens need clipping; the stretched badge must overflow its resting bounds.
+      set('.dive-hero-content', { opacity: mode === 'hero' ? 1 : 0, y: 0, yPercent: 0, rotation: 0, clipPath: 'none' });
       set('.dive-badge-body', { y: 0 }); set('.dive-badge-strap', { scaleY: 1 });
       set('.dive-plate', { opacity: 1, scale: 1, filter: 'blur(0px)', visibility: mode === 'hero' ? 'visible' : 'hidden' });
       set('.dive-transition,.dive-flash', { opacity: 0 });
