@@ -16,15 +16,18 @@ const Wordmark = ({ mobile = false }: { mobile?: boolean }) => (
 );
 const Badge = () => (
   <div className="dive-badge dive-hero-content" aria-hidden="true">
-    <img src={laptopAssets.badge} alt="" width="582" height="1030" />
-    <div className="dive-badge-card">
-      <h4>DEVELOPER<br />CARD</h4><span className="dive-badge-year">2026</span>
-      <p className="dive-badge-role">FRONTEND DEVELOPER</p>
-      <img className="dive-badge-photo" src="/images/profile-mobile.webp" alt="" width="92" height="112" />
-      <div className="dive-badge-row"><span>NAME</span><b>Iqbal Maulana Dhiti</b></div>
-      <div className="dive-badge-row"><span>BASED IN</span><b>Indonesia</b></div>
-      <div className="dive-badge-row"><span>IG</span><b>@ibalmaumau</b></div>
-      <div className="dive-badge-row dive-badge-email"><span>EMAIL</span><b>iqbalmaulanadhiti05@gmail.com</b></div>
+    <div className="dive-badge-strap"><img src={laptopAssets.badge} alt="" width="582" height="1030" draggable={false} /></div>
+    <div className="dive-badge-body">
+      <img src={laptopAssets.badge} alt="" width="582" height="1030" draggable={false} />
+      <div className="dive-badge-card">
+        <h4>DEVELOPER<br />CARD</h4><span className="dive-badge-year">2026</span>
+        <p className="dive-badge-role">FRONTEND DEVELOPER</p>
+        <img className="dive-badge-photo" src="/images/profile-mobile.webp" alt="" width="92" height="112" />
+        <div className="dive-badge-row"><span>NAME</span><b>Iqbal Maulana Dhiti</b></div>
+        <div className="dive-badge-row"><span>BASED IN</span><b>Indonesia</b></div>
+        <div className="dive-badge-row"><span>IG</span><b>@ibalmaumau</b></div>
+        <div className="dive-badge-row dive-badge-email"><span>EMAIL</span><b>iqbalmaulanadhiti05@gmail.com</b></div>
+      </div>
     </div>
   </div>
 );

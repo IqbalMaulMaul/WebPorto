@@ -27,6 +27,9 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     let sway: gsap.core.Tween | undefined;
     let badgeReady = false, badgeHovered = false;
     let followBadge: ReturnType<typeof gsap.quickTo> | undefined;
+    let badgeReturning = false;
+    let badgeDrag: { hit: HTMLElement; pointerId: number; x: number; y: number; scale: number; rotation: number; pull: number;
+      rotateTo: ReturnType<typeof gsap.quickTo>; pullTo: ReturnType<typeof gsap.quickTo>; strapTo: ReturnType<typeof gsap.quickTo> } | null = null;
     const q = (selector: string) => root.querySelectorAll<HTMLElement>(selector);
     const motionOff = () => media.matches || paused;
     const publish = () => { if (!disposed) setView({ mode, index, busy, paused }); };
@@ -59,12 +62,13 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     };
     const startSway = () => {
       sway?.kill();
-      if (!motionOff() && activeRef.current && mode === 'hero' && badgeReady && !badgeHovered) {
+      if (!motionOff() && activeRef.current && mode === 'hero' && badgeReady && !badgeHovered && !badgeDrag && !badgeReturning) {
         sway = tween(q('.dive-badge'), { rotation: 1.1, duration: 3.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
       }
     };
     const stop = () => {
       ++epoch; stopPlayback(); sway?.kill();
+      clearBadgeDrag(); badgeReturning = false;
       badgeHovered = false; followBadge = undefined; badgeReady = false;
       context.getTweens().forEach((animation: gsap.core.Tween) => animation.kill());
       video.pause(); cancelAnimationFrame(videoFrame);
@@ -73,6 +77,7 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
       stop(); busy = false; playingDive = false;
       set('.dive-nav-tag', { opacity: 1, y: 0, rotation: 0 });
       set('.dive-hero-content', { opacity: mode === 'hero' ? 1 : 0, y: 0, yPercent: 0, rotation: 0, clipPath: 'inset(0)' });
+      set('.dive-badge-body', { y: 0 }); set('.dive-badge-strap', { scaleY: 1 });
       set('.dive-plate', { opacity: 1, scale: 1, filter: 'blur(0px)', visibility: mode === 'hero' ? 'visible' : 'hidden' });
       set('.dive-transition,.dive-flash', { opacity: 0 });
       set('.dive-project-panel', { opacity: mode === 'case' ? 1 : 0 });
@@ -133,6 +138,9 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     const enter = async () => {
       if (busy || !count) return;
       busy = true; const token = ++epoch; sway?.kill(); publish();
+      clearBadgeDrag(); badgeReturning = false;
+      gsap.killTweensOf(q('.dive-badge-body,.dive-badge-strap'));
+      set('.dive-badge-body', { y: 0 }); set('.dive-badge-strap', { scaleY: 1 });
       badgeReady = false; badgeHovered = false; followBadge = undefined;
       set('.dive-project-panel', { opacity: 0 });
       // A click during the entrance must not let its delayed tweens restore the hero.
@@ -201,6 +209,7 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     };
     const wheel = (event: WheelEvent) => {
       if (!activeRef.current || event.ctrlKey || event.metaKey) return;
+      if (badgeDrag) { event.preventDefault(); return; }
       if (mode === 'case') {
         if (event.deltaY <= -18 && Math.abs(event.deltaY) > Math.abs(event.deltaX) && canReturnHome(event.target)) {
           event.preventDefault();
@@ -216,6 +225,7 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     };
     const key = (event: KeyboardEvent) => {
       if (!activeRef.current || event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable="true"]'))) return;
+      if (badgeDrag) { if (event.code === 'Escape') endBadgeDrag(); return; }
       if (mode === 'case') {
         if (event.code === 'Escape' && !busy) controls.current?.home();
         else if (['ArrowUp', 'PageUp', 'Home'].includes(event.code) && canReturnHome(event.target)) {
@@ -255,7 +265,56 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
       }
     };
     const returnTouchEnd = () => { returnTouch = null; };
+    const clearBadgeDrag = () => {
+      const drag = badgeDrag;
+      if (!drag) return;
+      badgeDrag = null;
+      drag.rotateTo.tween.kill(); drag.pullTo.tween.kill(); drag.strapTo.tween.kill();
+      delete drag.hit.dataset.dragging;
+      if (drag.hit.hasPointerCapture(drag.pointerId)) drag.hit.releasePointerCapture(drag.pointerId);
+    };
+    const endBadgeDrag = (event?: PointerEvent) => {
+      if (!badgeDrag || (event && event.pointerId !== badgeDrag.pointerId)) return;
+      event?.stopPropagation();
+      clearBadgeDrag(); badgeHovered = false; badgeReturning = true;
+      const spring = { duration: 1.1, ease: 'elastic.out(1, 0.45)' };
+      tween(q('.dive-badge-body'), { y: 0, ...spring });
+      tween(q('.dive-badge-strap'), { scaleY: 1, ...spring });
+      sway = tween(q('.dive-badge'), { rotation: 0, ...spring, onComplete: () => { badgeReturning = false; startSway(); } });
+    };
+    const startBadgeDrag = (event: PointerEvent) => {
+      if (event.button !== 0 || !event.isPrimary || badgeDrag || busy || !badgeReady || mode !== 'hero' || !activeRef.current) return;
+      const hit = event.currentTarget as HTMLElement;
+      const scale = hit.getBoundingClientRect().width / hit.offsetWidth;
+      if (!scale) return;
+      event.preventDefault(); event.stopPropagation(); touch = null;
+      sway?.kill(); followBadge?.tween.kill(); followBadge = undefined;
+      gsap.killTweensOf(q('.dive-badge-body,.dive-badge-strap'));
+      badgeHovered = false; badgeReturning = false;
+      const badge = frame.querySelector<HTMLElement>('.dive-badge')!;
+      const body = badge.querySelector<HTMLElement>('.dive-badge-body')!;
+      context.add(() => {
+        const options = { duration: 0.12, ease: 'power2.out' };
+        badgeDrag = { hit, pointerId: event.pointerId, x: event.clientX, y: event.clientY, scale,
+          rotation: Number(gsap.getProperty(badge, 'rotation')), pull: Number(gsap.getProperty(body, 'y')),
+          rotateTo: gsap.quickTo(badge, 'rotation', options), pullTo: gsap.quickTo(body, 'y', options),
+          strapTo: gsap.quickTo(badge.querySelector('.dive-badge-strap'), 'scaleY', options) };
+      });
+      hit.dataset.dragging = 'true'; hit.setPointerCapture(event.pointerId);
+    };
+    const dragBadge = (event: PointerEvent) => {
+      const drag = badgeDrag;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      event.preventDefault(); event.stopPropagation();
+      const rotation = gsap.utils.clamp(-10, 10, drag.rotation - (event.clientX - drag.x) / drag.scale * 0.06);
+      const pull = gsap.utils.clamp(-30, 180, drag.pull + (event.clientY - drag.y) / drag.scale * 0.8);
+      if (motionOff()) {
+        set('.dive-badge', { rotation }); set('.dive-badge-body', { y: pull }); set('.dive-badge-strap', { scaleY: 1 + pull / 300 });
+      } else { drag.rotateTo(rotation); drag.pullTo(pull); drag.strapTo(1 + pull / 300); }
+    };
     const followPointer = (event: PointerEvent) => {
+      if (badgeDrag) return dragBadge(event);
+      if (badgeReturning) return;
       if (event.pointerType === 'touch' || busy || !badgeReady || mode !== 'hero' || !activeRef.current || motionOff()) return;
       const hit = event.currentTarget as HTMLElement;
       // Measure the stationary sibling, never the rotating card itself.
@@ -268,7 +327,7 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
       followBadge?.(-3 * gsap.utils.clamp(-1, 1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
     };
     const releaseBadge = () => {
-      if (!badgeHovered) return;
+      if (!badgeHovered || badgeDrag || badgeReturning) return;
       badgeHovered = false; followBadge?.tween.kill(); followBadge = undefined;
       sway = tween(q('.dive-badge'), { rotation: 0, duration: 0.65, onComplete: startSway });
     };
@@ -282,7 +341,12 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
     badgeHits.forEach(hit => {
       hit.addEventListener('pointerenter', followPointer); hit.addEventListener('pointermove', followPointer);
       hit.addEventListener('pointerleave', releaseBadge); hit.addEventListener('pointercancel', releaseBadge);
+      hit.addEventListener('pointerdown', startBadgeDrag); hit.addEventListener('pointerup', endBadgeDrag);
+      hit.addEventListener('pointercancel', endBadgeDrag); hit.addEventListener('lostpointercapture', endBadgeDrag);
     });
+    const cancelBadgeOnResize = () => { if (badgeDrag || badgeReturning) settle(); };
+    const blur = () => { endBadgeDrag(); };
+    window.addEventListener('blur', blur); window.addEventListener('resize', cancelBadgeOnResize);
     window.addEventListener('keydown', key); media.addEventListener('change', settle); document.addEventListener('visibilitychange', visibility);
     const resize = new ResizeObserver(() => place()); resize.observe(root); resize.observe(root.querySelector('.dive-ticket')!); resize.observe(root.querySelector('.dive-description')!);
     place(); set('.dive-caseplate,.dive-screen,.dive-ticket,.dive-description > *,.dive-case-navigation', { opacity: 0 });
@@ -309,7 +373,10 @@ export function useLaptopDive(rootRef: RefObject<HTMLElement | null>, count: num
       badgeHits.forEach(hit => {
         hit.removeEventListener('pointerenter', followPointer); hit.removeEventListener('pointermove', followPointer);
         hit.removeEventListener('pointerleave', releaseBadge); hit.removeEventListener('pointercancel', releaseBadge);
+        hit.removeEventListener('pointerdown', startBadgeDrag); hit.removeEventListener('pointerup', endBadgeDrag);
+        hit.removeEventListener('pointercancel', endBadgeDrag); hit.removeEventListener('lostpointercapture', endBadgeDrag);
       });
+      window.removeEventListener('blur', blur); window.removeEventListener('resize', cancelBadgeOnResize);
       window.removeEventListener('keydown', key); media.removeEventListener('change', settle); document.removeEventListener('visibilitychange', visibility);
     };
   }, [rootRef, count]);

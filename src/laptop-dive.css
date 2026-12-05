@@ -24,15 +24,19 @@ body.dive-active>.nav,body.dive-active .nav,body.dive-active .site-footer{visibi
 .dive-script{position:absolute;z-index:6;left:36px;top:222px;color:white;font:400 44px/1 'Caveat Brush',cursive;letter-spacing:-.5px;rotate:-8deg;transform-origin:0 50%;text-shadow:0 2px 14px #0003;pointer-events:none;white-space:nowrap}
 .dive-badge-anchor{position:absolute;left:986px;top:-165px;z-index:5;pointer-events:none;width:582px;height:1030px;transform:scale(.5);transform-origin:top left}
 .dive-badge{position:relative;width:582px;height:1030px;transform-origin:288px 0;pointer-events:none}
-.dive-badge>img{width:582px;height:1030px;max-width:none}
-.dive-badge-card{position:absolute;left:172px;top:536px;width:238px;height:392px;padding:20px 16px 0;color:#141615;font-family:'Inter Tight',sans-serif}
+.dive-badge-strap{position:absolute;inset:0 0 auto;height:300px;overflow:hidden;transform-origin:50% 0}
+.dive-badge-body{position:absolute;left:0;top:300px;width:582px;height:730px;overflow:hidden}
+.dive-badge-strap>img,.dive-badge-body>img{position:absolute;left:0;top:0;width:582px;height:1030px;max-width:none;user-select:none}
+.dive-badge-body>img{top:-300px}
+.dive-badge-card{position:absolute;left:172px;top:236px;width:238px;height:392px;padding:20px 16px 0;color:#141615;font-family:'Inter Tight',sans-serif}
 .dive-badge-card h4{font:800 30px/.95 'Inter Tight',sans-serif;letter-spacing:-.5px}
 .dive-badge-year{position:absolute;right:16px;top:62px;font-size:11px;font-weight:700}
 .dive-badge-role{margin-top:12px;padding-top:5px;border-top:1px solid #222;font-size:9.5px;font-weight:700;letter-spacing:.2px}
 .dive-badge-card .dive-badge-photo{width:92px;height:112px;object-fit:cover;object-position:50% 65%;margin:12px auto;border-radius:6px;background:#dfe4e1}
 .dive-badge-row{display:flex;justify-content:space-between;align-items:end;gap:8px;font-size:9px;font-weight:700;padding:6px 0 3px;border-bottom:1.5px dotted #333}
 .dive-badge-row b{font-weight:600;text-align:right}.dive-badge-email{font-size:8px;gap:3px}
-.dive-badge-hit{position:absolute;left:120px;top:450px;width:342px;height:520px;pointer-events:auto}
+.dive-badge-hit{position:absolute;left:120px;top:450px;width:342px;height:520px;pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
+.dive-badge-hit[data-dragging=true]{cursor:grabbing}
 .laptop-dive[data-mode=case] .dive-badge-hit,.laptop-dive[data-busy=true] .dive-badge-hit{pointer-events:none}
 .dive-screen{position:absolute;z-index:8;left:322px;top:122px;width:810px;height:495px;border-radius:3px;background:#000;overflow:hidden;opacity:0}
 .dive-preview{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#eef0eb;overflow:hidden}
